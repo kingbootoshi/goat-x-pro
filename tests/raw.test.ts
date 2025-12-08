@@ -3,7 +3,7 @@
  * Logs the actual response structure to understand user data path
  */
 
-import { XProClient, GRAPHQL_FEATURES, BASE_HEADERS, ENDPOINTS } from './src';
+import { XProClient, GRAPHQL_FEATURES, BASE_HEADERS, ENDPOINTS } from '../src';
 
 async function main() {
   console.log('='.repeat(60));

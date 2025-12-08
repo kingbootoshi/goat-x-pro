@@ -468,11 +468,22 @@ export class XProClient {
 
     const data = await response.json();
 
-    // Check for GraphQL errors
+    // Check for GraphQL errors - only throw on fatal ones
     if (data.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-      const error = data.errors[0];
-      log.error('GraphQL error', { error });
-      throw new Error(error.message ?? 'GraphQL request failed');
+      const fatalError = data.errors.find((e: { kind?: string }) => e.kind !== 'NonFatal');
+      if (fatalError) {
+        log.error('GraphQL error', { error: fatalError });
+        throw new Error(fatalError.message ?? 'GraphQL request failed');
+      }
+      // Log non-fatal errors at debug level but continue - X couldn't fetch optional data
+      log.debug('GraphQL non-fatal errors ignored', {
+        count: data.errors.length,
+        errors: data.errors.map((e: { message?: string; path?: string[]; kind?: string }) => ({
+          message: e.message,
+          path: e.path?.join('.'),
+          kind: e.kind,
+        })),
+      });
     }
 
     return data;

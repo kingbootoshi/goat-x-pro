@@ -23,8 +23,8 @@ async function main() {
   // =============================================================================
   console.log('🔍 Searching for "SpaceX"...');
 
-  const searchResults = await client.search('SpaceX', {
-    count: 10,
+  const searchResults = await client.search('$GATSBY', {
+    count: 50,
     product: 'Latest',
   });
 

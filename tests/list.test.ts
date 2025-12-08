@@ -2,7 +2,7 @@
  * Test script for list timeline
  */
 
-import { XProClient, setLogLevel } from './src';
+import { XProClient, setLogLevel } from '../src';
 
 const LIST_ID = process.env.LIST_ID ?? '1697015778342785371';
 const COUNT = 50;
@@ -62,7 +62,7 @@ async function main() {
     console.log();
     console.log(`[${i + 1}] @${tweet.username || '[NO USERNAME]'} (${tweet.name || '[NO NAME]'}) [userId: ${tweet.userId}]`);
     console.log(`    ${text}${tweet.text.length > 100 ? '...' : ''}`);
-    console.log(`    ❤️ ${tweet.likes} | 🔁 ${tweet.retweets} | 💬 ${tweet.replies} | 👁️ ${tweet.views}`);
+    console.log(`    ${tweet.likes} | ${tweet.retweets} | ${tweet.replies} | ${tweet.views}`);
   }
 
   if (tweets.length > 20) {

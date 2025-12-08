@@ -1,17 +1,17 @@
 /**
- * Test script for goat-x-pro
+ * Test script for goat-x-pro search
  *
  * Usage:
- *   bun run test.ts
+ *   bun run tests/search.test.ts
  *
  * With proxy:
- *   PROXY="host:port:user:pass" bun run test.ts
+ *   PROXY="host:port:user:pass" bun run tests/search.test.ts
  *
  * With custom search query:
- *   QUERY="your search term" bun run test.ts
+ *   QUERY="your search term" bun run tests/search.test.ts
  */
 
-import { XProClient, setLogLevel } from './src';
+import { XProClient, setLogLevel } from '../src';
 
 // Configuration
 const SEARCH_QUERY = process.env.QUERY ?? '$SURGE';

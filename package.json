@@ -1,6 +1,6 @@
 {
   "name": "goat-x-pro",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "X Pro (TweetDeck) scraper client for Bun",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -12,9 +12,10 @@
   "scripts": {
     "build": "bun build ./src/index.ts --outdir ./dist --target node && tsc",
     "test": "bun test",
-    "test:search": "bun run test.ts",
-    "test:list": "bun run test-list.ts",
-    "test:raw": "bun run test-raw.ts",
+    "test:search": "bun run tests/search.test.ts",
+    "test:list": "bun run tests/list.test.ts",
+    "test:raw": "bun run tests/raw.test.ts",
+    "test:nonfatal": "bun run tests/nonfatal-errors.test.ts",
     "example": "bun run examples/basic.ts"
   },
   "keywords": [
