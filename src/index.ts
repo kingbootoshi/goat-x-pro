@@ -45,9 +45,15 @@ export type {
   XProClientConfig,
   SearchOptions,
   ListTimelineOptions,
+  TimelineOptions,
+  UserTweetsOptions,
+  NotificationOptions,
+  CreateTweetOptions,
 
   // Response types
   TimelineResponse,
+  TweetDetailResponse,
+  Notification,
   RateLimitInfo,
   ApiError,
 
@@ -74,7 +80,14 @@ export {
 } from './auth';
 
 // Parsers (for custom parsing)
-export { parseTweet, parseTweets, parseUser, parseTimeline, extractInstructions } from './parsers';
+export {
+  parseTweet,
+  parseTweets,
+  parseUser,
+  parseTimeline,
+  extractInstructions,
+  parseNotifications,
+} from './parsers';
 
 // Logger
 export { logger, createLogger, setLogLevel } from './logger';

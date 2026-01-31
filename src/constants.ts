@@ -64,6 +64,14 @@ export const GRAPHQL_FEATURES: Record<string, boolean> = {
   responsive_web_profile_redirect_enabled: false,
   responsive_web_grok_imagine_annotation_enabled: false,
   responsive_web_grok_community_note_auto_translation_is_enabled: false,
+  // Features required by UserByScreenName
+  hidden_profile_subscriptions_enabled: true,
+  responsive_web_twitter_article_notes_tab_enabled: true,
+  highlights_tweets_tab_ui_enabled: true,
+  responsive_web_grok_bio_auto_translation_is_enabled: false,
+  subscriptions_verification_info_verified_since_enabled: true,
+  subscriptions_feature_can_gift_premium: true,
+  subscriptions_verification_info_is_identity_verified_enabled: true,
 };
 
 // API Endpoints

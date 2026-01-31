@@ -179,6 +179,47 @@ export interface ListTimelineOptions {
   cursor?: string;
 }
 
+export interface TimelineOptions {
+  count?: number;
+  cursor?: string;
+}
+
+export interface UserTweetsOptions {
+  count?: number;
+  cursor?: string;
+  includeReplies?: boolean;
+}
+
+export interface NotificationOptions {
+  count?: number;
+  cursor?: string;
+}
+
+export interface TweetDetailResponse {
+  tweet: Tweet;
+  replies: Tweet[];
+  nextCursor?: string;
+}
+
+export interface Notification {
+  id: string;
+  type: 'like' | 'retweet' | 'reply' | 'follow' | 'mention';
+  timestamp: number;
+  fromUser: Profile;
+  tweet?: Tweet;
+}
+
+// =============================================================================
+// Tweet Action Options
+// =============================================================================
+
+export interface CreateTweetOptions {
+  text: string;
+  replyTo?: string;
+  mediaIds?: string[];
+  quoteTweetId?: string;
+}
+
 // =============================================================================
 // Raw API Response Types (for internal parsing)
 // =============================================================================

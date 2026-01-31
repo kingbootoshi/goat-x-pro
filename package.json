@@ -11,6 +11,7 @@
   ],
   "scripts": {
     "build": "bun build ./src/index.ts --outdir ./dist --target node && tsc",
+    "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:search": "bun run tests/search.test.ts",
     "test:list": "bun run tests/list.test.ts",
