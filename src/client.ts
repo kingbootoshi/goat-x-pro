@@ -1,3 +1,4 @@
+import { ClientTransaction, handleXMigration } from 'x-client-transaction-id';
 /**
  * XProClient - Main client for X Pro API
  */
@@ -15,6 +16,7 @@ import type {
   TimelineOptions,
   UserTweetsOptions,
   TweetDetailResponse,
+  TweetBatchResult,
   Notification,
   NotificationOptions,
   RateLimitInfo,
@@ -22,12 +24,22 @@ import type {
   RawUserResult,
   RawTweetResult,
 } from './types';
-import { BASE_HEADERS, GRAPHQL_FEATURES, ENDPOINTS } from './constants';
+import {
+  BASE_HEADERS,
+  GRAPHQL_FEATURES,
+  ENDPOINTS,
+  TWEETS_BY_IDS_FEATURES,
+  TWEETS_BY_IDS_FIELD_TOGGLES,
+} from './constants';
 import { loadCookiesFromFile, extractAuthCredentials, extractCsrfFromSetCookie } from './auth/cookies';
 import { parseTimeline, extractInstructions } from './parsers/timeline';
 import { parseNotifications } from './parsers/notification';
 import { parseUser } from './parsers/user';
 import { parseTweet } from './parsers/tweet';
+import {
+  parseTweetBatchResponse,
+  validateTweetBatchIds,
+} from './parsers/tweet-batch';
 import { createLogger } from './logger';
 
 const log = createLogger('XProClient');
@@ -74,6 +86,13 @@ type LegacyUserResponse = RawLegacyUser & {
   ext_is_blue_verified?: boolean;
 };
 
+interface GraphqlRequestOptions {
+  features?: Readonly<Record<string, boolean>>;
+  fieldToggles?: Readonly<Record<string, boolean>>;
+  origin?: string;
+  referer?: string;
+}
+
 export class XProClient {
   private cookies: Cookie[] = [];
   private auth: AuthCredentials | null = null;
@@ -101,6 +120,8 @@ export class XProClient {
   }
 
   private _cookiesPath?: string;
+  private txGenerator: ClientTransaction | null = null;
+  private txGeneratorCreatedAt = 0;
 
   /**
    * Initialize authentication and verify session
@@ -564,6 +585,34 @@ export class XProClient {
   }
 
   /**
+   * Get up to 40 tweets in one read-only request.
+   *
+   * Results are reconciled by tweet ID and returned in requested order.
+   * Unknown or unattributable upstream entries remain unresolved.
+   */
+  async getTweetsByIds(tweetIds: readonly string[]): Promise<TweetBatchResult> {
+    const validatedIds = validateTweetBatchIds(tweetIds);
+    const data = await this.graphqlRequest(
+      ENDPOINTS.TWEETS_BY_IDS,
+      {
+        tweetIds: validatedIds,
+        includePromotedContent: false,
+        withBirdwatchNotes: true,
+        withVoice: true,
+        withCommunity: true,
+      },
+      {
+        features: TWEETS_BY_IDS_FEATURES,
+        fieldToggles: TWEETS_BY_IDS_FIELD_TOGGLES,
+        origin: 'https://x.com',
+        referer: 'https://x.com/',
+      }
+    );
+
+    return parseTweetBatchResponse(data, validatedIds);
+  }
+
+  /**
    * Get home timeline (ranked)
    */
   async getHomeTimeline(options: TimelineOptions = {}): Promise<Tweet[]> {
@@ -859,7 +908,7 @@ export class XProClient {
         'content-type': 'application/x-www-form-urlencoded',
         'x-csrf-token': this.auth.csrfToken,
         cookie: this.auth.cookieString,
-        'x-client-transaction-id': this.generateTransactionId(),
+        'x-client-transaction-id': await this.getTransactionId('POST', ENDPOINTS.FOLLOW),
       },
       body: body.toString(),
     });
@@ -902,7 +951,7 @@ export class XProClient {
         'content-type': 'application/x-www-form-urlencoded',
         'x-csrf-token': this.auth.csrfToken,
         cookie: this.auth.cookieString,
-        'x-client-transaction-id': this.generateTransactionId(),
+        'x-client-transaction-id': await this.getTransactionId('POST', ENDPOINTS.UNFOLLOW),
       },
       body: body.toString(),
     });
@@ -934,7 +983,8 @@ export class XProClient {
    */
   private async graphqlRequest(
     endpoint: string,
-    variables: Record<string, unknown>
+    variables: Record<string, unknown>,
+    options: GraphqlRequestOptions = {}
   ): Promise<unknown> {
     if (!this.auth) {
       throw new Error('Not authenticated. Call login() first.');
@@ -943,8 +993,11 @@ export class XProClient {
     // Build URL with encoded parameters
     const params = new URLSearchParams({
       variables: JSON.stringify(variables),
-      features: JSON.stringify(GRAPHQL_FEATURES),
+      features: JSON.stringify(options.features ?? GRAPHQL_FEATURES),
     });
+    if (options.fieldToggles) {
+      params.set('fieldToggles', JSON.stringify(options.fieldToggles));
+    }
 
     const url = `${endpoint}?${params.toString()}`;
 
@@ -952,14 +1005,27 @@ export class XProClient {
       method: 'GET',
       headers: {
         ...BASE_HEADERS,
+        ...(options.origin ? { origin: options.origin } : {}),
+        ...(options.referer ? { referer: options.referer } : {}),
         'x-csrf-token': this.auth.csrfToken,
         cookie: this.auth.cookieString,
-        'x-client-transaction-id': this.generateTransactionId(),
+        'x-client-transaction-id': await this.getTransactionId('GET', endpoint),
       },
     });
 
     // Track rate limits
     this.updateRateLimits(endpoint, response.headers);
+
+    // Refresh CSRF token if X rotated it
+    const setCookie = response.headers.get('set-cookie');
+    if (setCookie && this.auth) {
+      const freshCsrf = extractCsrfFromSetCookie(setCookie);
+      if (freshCsrf && freshCsrf !== this.auth.csrfToken) {
+        this.auth.csrfToken = freshCsrf;
+        this.auth.cookieString = `auth_token=${this.auth.authToken}; ct0=${freshCsrf}`;
+        log.debug('Refreshed CSRF token from GraphQL response');
+      }
+    }
 
     if (!response.ok) {
       const text = await response.text();
@@ -1019,7 +1085,7 @@ export class XProClient {
         ...BASE_HEADERS,
         'x-csrf-token': this.auth.csrfToken,
         cookie: this.auth.cookieString,
-        'x-client-transaction-id': this.generateTransactionId(),
+        'x-client-transaction-id': await this.getTransactionId('POST', endpoint),
       },
       body: JSON.stringify({
         variables,
@@ -1029,6 +1095,17 @@ export class XProClient {
     });
 
     this.updateRateLimits(endpoint, response.headers);
+
+    // Refresh CSRF token if X rotated it
+    const setCookie = response.headers.get('set-cookie');
+    if (setCookie && this.auth) {
+      const freshCsrf = extractCsrfFromSetCookie(setCookie);
+      if (freshCsrf && freshCsrf !== this.auth.csrfToken) {
+        this.auth.csrfToken = freshCsrf;
+        this.auth.cookieString = `auth_token=${this.auth.authToken}; ct0=${freshCsrf}`;
+        log.debug('Refreshed CSRF token from GraphQL mutation response');
+      }
+    }
 
     if (!response.ok) {
       const text = await response.text();
@@ -1128,10 +1205,28 @@ export class XProClient {
   }
 
   /**
-   * Generate random transaction ID
+   * Generate a valid x-client-transaction-id for the request.
+   * X enforces cryptographic transaction ids on some endpoints (SearchTimeline
+   * returns 404 with a dummy). Generator state is derived from x.com's home
+   * page + ondemand script and cached for 30 minutes.
    */
-  private generateTransactionId(): string {
-    return Math.random().toString().replace('0.', '');
+  private async getTransactionId(method: string, url: string): Promise<string> {
+    try {
+      const TTL_MS = 30 * 60 * 1000;
+      if (!this.txGenerator || Date.now() - this.txGeneratorCreatedAt > TTL_MS) {
+        const homeDocument = await handleXMigration();
+        this.txGenerator = await ClientTransaction.create(homeDocument);
+        this.txGeneratorCreatedAt = Date.now();
+        log.debug('Initialized x-client-transaction-id generator');
+      }
+      return await this.txGenerator.generateTransactionId(method, new URL(url).pathname);
+    } catch (err) {
+      this.txGenerator = null;
+      log.warn('Transaction id generation failed; falling back to dummy id', {
+        error: (err as Error).message,
+      });
+      return Math.random().toString().replace('0.', '');
+    }
   }
 
   /**

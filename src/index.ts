@@ -53,6 +53,7 @@ export type {
   // Response types
   TimelineResponse,
   TweetDetailResponse,
+  TweetBatchResult,
   Notification,
   RateLimitInfo,
   ApiError,
@@ -68,7 +69,15 @@ export type {
 } from './types';
 
 // Constants (for advanced usage)
-export { BEARER_TOKEN, BASE_HEADERS, GRAPHQL_FEATURES, ENDPOINTS, QUERY_IDS } from './constants';
+export {
+  BEARER_TOKEN,
+  BASE_HEADERS,
+  GRAPHQL_FEATURES,
+  ENDPOINTS,
+  QUERY_IDS,
+  TWEETS_BY_IDS_FEATURES,
+  TWEETS_BY_IDS_FIELD_TOGGLES,
+} from './constants';
 
 // Auth utilities
 export {
@@ -83,6 +92,8 @@ export {
 export {
   parseTweet,
   parseTweets,
+  parseTweetBatchResponse,
+  validateTweetBatchIds,
   parseUser,
   parseTimeline,
   extractInstructions,

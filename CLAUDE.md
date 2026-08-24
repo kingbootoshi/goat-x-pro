@@ -1,0 +1,21 @@
+# Project Constraints
+
+- Use `trash` for deletions. Never use `rm`.
+- TypeScript runtime: Bun only. Use `bun`, `bun run`, `bun test`, `bunx` - no npm/yarn/pnpm.
+- Python runtime: UV only. Use `uv run`, `uv pip`, `uv venv`.
+- No emojis.
+- No em dashes. Use hyphens or colons instead.
+- Avoid assumptions. When uncertain, measure or say it needs measurement.
+- Research first for unfamiliar APIs - use Exa code/web search.
+- Follow OPAR: Observe, Plan, Act, Verify, Repeat.
+- Simplicity above all - avoid unnecessary abstractions.
+- Everything lives in `src/` for TypeScript changes.
+- Keep types centralized in `src/types.ts`.
+- Centralized logger only - use the existing logger module and avoid ad-hoc loggers.
+- Wide-event logging only - build one request event and emit once.
+- TDD - write failing tests first.
+- Run affected tests and typecheck after changes.
+- Never ignore ESLint errors.
+- No `any` casts.
+- Do not swallow errors.
+- Do not scatter `console.log` - use wide event logging pattern.

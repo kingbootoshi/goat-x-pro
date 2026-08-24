@@ -201,6 +201,12 @@ export interface TweetDetailResponse {
   nextCursor?: string;
 }
 
+export interface TweetBatchResult {
+  tweets: Tweet[];
+  unavailableIds: string[];
+  unresolvedIds: string[];
+}
+
 export interface Notification {
   id: string;
   type: 'like' | 'retweet' | 'reply' | 'follow' | 'mention';

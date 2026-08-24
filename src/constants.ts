@@ -2,9 +2,10 @@
  * Constants for X Pro API
  */
 
-// X Pro (TweetDeck) Bearer Token - Required for all requests
+// X Bearer Token - the standard x.com token works for both x.com and pro.x.com endpoints
+// Note: The old X Pro/TweetDeck-specific token was revoked when Pro moved to Premium+ (March 2026)
 export const BEARER_TOKEN =
-  'Bearer AAAAAAAAAAAAAAAAAAAAAFQODgEAAAAAVHTp76lzh3rFzcHbmHVvQxYYpTw%3DckAlMINMjmCwxUcaXbAN4XqJVdgMJaHqNOFgPMK0zN1qLqLQCF';
+  'Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA';
 
 // Base headers required for all X Pro requests
 export const BASE_HEADERS: Record<string, string> = {
@@ -12,6 +13,8 @@ export const BASE_HEADERS: Record<string, string> = {
   'accept-language': 'en-US,en;q=0.9',
   'authorization': BEARER_TOKEN,
   'content-type': 'application/json',
+  'origin': 'https://pro.x.com',
+  'referer': 'https://pro.x.com/',
   'x-twitter-active-user': 'yes',
   'x-twitter-auth-type': 'OAuth2Session',
   'x-twitter-client-language': 'en',
@@ -28,10 +31,10 @@ export const BASE_HEADERS: Record<string, string> = {
 // Feature flags required by GraphQL endpoints (matching emusks exactly)
 export const GRAPHQL_FEATURES: Record<string, boolean> = {
   rweb_video_screen_enabled: false,
-  payments_enabled: false,
+  rweb_cashtags_enabled: true,
   profile_label_improvements_pcf_label_in_post_enabled: true,
-  rweb_tipjar_consumption_enabled: true,
-  responsive_web_graphql_exclude_directive_enabled: true,
+  responsive_web_profile_redirect_enabled: false,
+  rweb_tipjar_consumption_enabled: false,
   verified_phone_label_enabled: false,
   creator_subscriptions_tweet_preview_api_enabled: true,
   responsive_web_graphql_timeline_navigation_enabled: true,
@@ -41,30 +44,29 @@ export const GRAPHQL_FEATURES: Record<string, boolean> = {
   c9s_tweet_anatomy_moderator_badge_enabled: true,
   responsive_web_grok_analyze_button_fetch_trends_enabled: false,
   responsive_web_grok_analyze_post_followups_enabled: true,
-  responsive_web_jetfuel_frame: false,
+  responsive_web_jetfuel_frame: true,
   responsive_web_grok_share_attachment_enabled: true,
+  responsive_web_grok_annotations_enabled: true,
   articles_preview_enabled: true,
   responsive_web_edit_tweet_api_enabled: true,
   graphql_is_translatable_rweb_tweet_is_translatable_enabled: true,
   view_counts_everywhere_api_enabled: true,
   longform_notetweets_consumption_enabled: true,
   responsive_web_twitter_article_tweet_consumption_enabled: true,
-  tweet_awards_web_tipping_enabled: false,
-  responsive_web_grok_show_grok_translated_post: false,
-  responsive_web_grok_analysis_button_from_backend: false,
-  creator_subscriptions_quote_tweet_preview_enabled: false,
+  content_disclosure_indicator_enabled: true,
+  content_disclosure_ai_generated_indicator_enabled: true,
+  responsive_web_grok_show_grok_translated_post: true,
+  responsive_web_grok_analysis_button_from_backend: true,
+  post_ctas_fetch_enabled: true,
   freedom_of_speech_not_reach_fetch_enabled: true,
   standardized_nudges_misinfo: true,
   tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled: true,
   longform_notetweets_rich_text_read_enabled: true,
-  longform_notetweets_inline_media_enabled: true,
+  longform_notetweets_inline_media_enabled: false,
   responsive_web_grok_image_annotation_enabled: true,
+  responsive_web_grok_imagine_annotation_enabled: true,
+  responsive_web_grok_community_note_auto_translation_is_enabled: true,
   responsive_web_enhance_cards_enabled: false,
-  // Additional features required by list timeline and other endpoints
-  responsive_web_profile_redirect_enabled: false,
-  responsive_web_grok_imagine_annotation_enabled: false,
-  responsive_web_grok_community_note_auto_translation_is_enabled: false,
-  // Features required by UserByScreenName
   hidden_profile_subscriptions_enabled: true,
   responsive_web_twitter_article_notes_tab_enabled: true,
   highlights_tweets_tab_ui_enabled: true,
@@ -80,7 +82,7 @@ export const ENDPOINTS = {
   PRO_HOME: 'https://pro.x.com/',
 
   // Search
-  SEARCH_TIMELINE: 'https://pro.x.com/i/api/graphql/EP_W_cLzULmRd5E_X-PJkA/SearchTimeline',
+  SEARCH_TIMELINE: 'https://pro.x.com/i/api/graphql/R0u1RWRf748KzyGBXvOYRA/SearchTimeline',
 
   // List Timeline
   LIST_TIMELINE: 'https://pro.x.com/i/api/graphql/FVWmROVvhgjRPC-4jAUh8A/ListLatestTweetsTimeline',
@@ -93,6 +95,10 @@ export const ENDPOINTS = {
 
   // Tweet Detail
   TWEET_DETAIL: 'https://pro.x.com/i/api/graphql/8IPrg-fiWPM4p735QRfGqA/TweetDetail',
+
+  // Tweets by IDs (read-only batch query)
+  TWEETS_BY_IDS:
+    'https://x.com/i/api/graphql/Tbh_EBpWw_VUFu5tMYAuNQ/TweetResultsByRestIds',
 
   // Home Timelines
   HOME_TIMELINE: 'https://pro.x.com/i/api/graphql/Ri47TC1RogqkfaInTxucqA/HomeTimeline',
@@ -121,11 +127,12 @@ export const ENDPOINTS = {
 
 // Query IDs for GraphQL operations
 export const QUERY_IDS = {
-  SEARCH_TIMELINE: 'EP_W_cLzULmRd5E_X-PJkA',
+  SEARCH_TIMELINE: 'R0u1RWRf748KzyGBXvOYRA',
   LIST_TIMELINE: 'FVWmROVvhgjRPC-4jAUh8A',
   USER_TWEETS: '2ItQrd86P8C0pDU6td3Z7Q',
   USER_BY_SCREEN_NAME: 'jUKA--0QkqGIFhmfRZdWrQ',
   TWEET_DETAIL: '8IPrg-fiWPM4p735QRfGqA',
+  TWEETS_BY_IDS: 'Tbh_EBpWw_VUFu5tMYAuNQ',
   HOME_TIMELINE: 'Ri47TC1RogqkfaInTxucqA',
   HOME_LATEST_TIMELINE: 'ewrSxRr-SMI1kW9gzg7JPg',
   NOTIFICATIONS: 'WERRji0vXRGrMiQ8LPZ3sw',
@@ -138,3 +145,50 @@ export const QUERY_IDS = {
   BOOKMARK: 'aoDbu3RHznuiSkQ9aNM67Q',
   UNBOOKMARK: 'Wlmlj2-xzyS1GN3a6cj-mQ',
 } as const;
+
+// Operation-specific contract pinned from TwitterInternalAPIDocument commit
+// 7098491d561fc97f049d39c40646d2f99bfd1316 (2026-07-27 registry snapshot).
+export const TWEETS_BY_IDS_FEATURES = {
+  creator_subscriptions_tweet_preview_api_enabled: true,
+  premium_content_api_read_enabled: false,
+  communities_web_enable_tweet_community_results_fetch: true,
+  c9s_tweet_anatomy_moderator_badge_enabled: true,
+  responsive_web_grok_analyze_button_fetch_trends_enabled: false,
+  responsive_web_grok_analyze_post_followups_enabled: false,
+  rweb_cashtags_composer_attachment_enabled: true,
+  responsive_web_jetfuel_frame: true,
+  responsive_web_grok_share_attachment_enabled: true,
+  responsive_web_grok_annotations_enabled: true,
+  articles_preview_enabled: true,
+  responsive_web_edit_tweet_api_enabled: true,
+  graphql_is_translatable_rweb_tweet_is_translatable_enabled: true,
+  view_counts_everywhere_api_enabled: true,
+  longform_notetweets_consumption_enabled: true,
+  responsive_web_twitter_article_tweet_consumption_enabled: true,
+  content_disclosure_indicator_enabled: true,
+  content_disclosure_ai_generated_indicator_enabled: true,
+  responsive_web_grok_show_grok_translated_post: true,
+  responsive_web_grok_analysis_button_from_backend: true,
+  post_ctas_fetch_enabled: false,
+  freedom_of_speech_not_reach_fetch_enabled: true,
+  standardized_nudges_misinfo: true,
+  tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled: true,
+  rweb_cashtags_enabled: true,
+  longform_notetweets_rich_text_read_enabled: true,
+  longform_notetweets_inline_media_enabled: false,
+  profile_label_improvements_pcf_label_in_post_enabled: true,
+  responsive_web_profile_redirect_enabled: true,
+  rweb_tipjar_consumption_enabled: false,
+  verified_phone_label_enabled: false,
+  responsive_web_grok_image_annotation_enabled: true,
+  responsive_web_grok_imagine_annotation_enabled: true,
+  responsive_web_grok_community_note_auto_translation_is_enabled: true,
+  responsive_web_graphql_timeline_navigation_enabled: true,
+} as const satisfies Record<string, boolean>;
+
+export const TWEETS_BY_IDS_FIELD_TOGGLES = {
+  withArticleRichContentState: true,
+  withArticlePlainText: false,
+  withArticleSummaryText: true,
+  withArticleVoiceOver: true,
+} as const satisfies Record<string, boolean>;
