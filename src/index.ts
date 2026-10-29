@@ -47,6 +47,7 @@ export type {
   ListTimelineOptions,
   TimelineOptions,
   UserTweetsOptions,
+  UserTweetsAndRepliesOptions,
   NotificationOptions,
   CreateTweetOptions,
 
@@ -75,6 +76,7 @@ export {
   GRAPHQL_FEATURES,
   ENDPOINTS,
   QUERY_IDS,
+  TIMELINE_FEATURES,
   TWEETS_BY_IDS_FEATURES,
   TWEETS_BY_IDS_FIELD_TOGGLES,
 } from './constants';

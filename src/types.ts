@@ -190,6 +190,11 @@ export interface UserTweetsOptions {
   includeReplies?: boolean;
 }
 
+export interface UserTweetsAndRepliesOptions {
+  count?: number;
+  cursor?: string;
+}
+
 export interface NotificationOptions {
   count?: number;
   cursor?: string;

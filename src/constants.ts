@@ -82,13 +82,17 @@ export const ENDPOINTS = {
   PRO_HOME: 'https://pro.x.com/',
 
   // Search
-  SEARCH_TIMELINE: 'https://pro.x.com/i/api/graphql/R0u1RWRf748KzyGBXvOYRA/SearchTimeline',
+  SEARCH_TIMELINE: 'https://pro.x.com/i/api/graphql/f7SuGIm11eLbQs7c0K9X9w/SearchTimeline',
 
   // List Timeline
   LIST_TIMELINE: 'https://pro.x.com/i/api/graphql/FVWmROVvhgjRPC-4jAUh8A/ListLatestTweetsTimeline',
 
   // User Timeline
   USER_TWEETS: 'https://pro.x.com/i/api/graphql/2ItQrd86P8C0pDU6td3Z7Q/UserTweets',
+
+  // User Timeline incl. replies (the profile "Replies" tab)
+  USER_TWEETS_AND_REPLIES:
+    'https://pro.x.com/i/api/graphql/MbxTcSWPt8RWRFMwenOtyQ/UserTweetsAndReplies',
 
   // User by Screen Name
   USER_BY_SCREEN_NAME: 'https://pro.x.com/i/api/graphql/jUKA--0QkqGIFhmfRZdWrQ/UserByScreenName',
@@ -127,9 +131,10 @@ export const ENDPOINTS = {
 
 // Query IDs for GraphQL operations
 export const QUERY_IDS = {
-  SEARCH_TIMELINE: 'R0u1RWRf748KzyGBXvOYRA',
+  SEARCH_TIMELINE: 'f7SuGIm11eLbQs7c0K9X9w',
   LIST_TIMELINE: 'FVWmROVvhgjRPC-4jAUh8A',
   USER_TWEETS: '2ItQrd86P8C0pDU6td3Z7Q',
+  USER_TWEETS_AND_REPLIES: 'MbxTcSWPt8RWRFMwenOtyQ',
   USER_BY_SCREEN_NAME: 'jUKA--0QkqGIFhmfRZdWrQ',
   TWEET_DETAIL: '8IPrg-fiWPM4p735QRfGqA',
   TWEETS_BY_IDS: 'Tbh_EBpWw_VUFu5tMYAuNQ',
@@ -184,6 +189,51 @@ export const TWEETS_BY_IDS_FEATURES = {
   responsive_web_grok_imagine_annotation_enabled: true,
   responsive_web_grok_community_note_auto_translation_is_enabled: true,
   responsive_web_graphql_timeline_navigation_enabled: true,
+} as const satisfies Record<string, boolean>;
+
+// Timeline feature flags pinned from TwitterInternalAPIDocument commit
+// 5f83340d63623dd24826c79070492e2fbf07b080 (2026-10-27 registry snapshot).
+// SearchTimeline and UserTweetsAndReplies share this exact set upstream.
+export const TIMELINE_FEATURES = {
+  rweb_video_screen_enabled: false,
+  rweb_cashtags_enabled: true,
+  profile_label_improvements_pcf_label_in_post_enabled: true,
+  responsive_web_profile_redirect_enabled: true,
+  rweb_tipjar_consumption_enabled: false,
+  verified_phone_label_enabled: false,
+  creator_subscriptions_tweet_preview_api_enabled: true,
+  responsive_web_graphql_timeline_navigation_enabled: true,
+  premium_content_api_read_enabled: false,
+  communities_web_enable_tweet_community_results_fetch: true,
+  c9s_tweet_anatomy_moderator_badge_enabled: true,
+  responsive_web_grok_analyze_button_fetch_trends_enabled: false,
+  responsive_web_grok_analyze_post_followups_enabled: true,
+  rweb_cashtags_composer_attachment_enabled: true,
+  responsive_web_jetfuel_frame: true,
+  rweb_sports_post_context_enabled: true,
+  responsive_web_grok_share_attachment_enabled: true,
+  responsive_web_grok_annotations_enabled: true,
+  articles_preview_enabled: true,
+  responsive_web_edit_tweet_api_enabled: true,
+  graphql_is_translatable_rweb_tweet_is_translatable_enabled: true,
+  view_counts_everywhere_api_enabled: true,
+  longform_notetweets_consumption_enabled: true,
+  responsive_web_twitter_article_tweet_consumption_enabled: true,
+  content_disclosure_indicator_enabled: true,
+  content_disclosure_ai_generated_indicator_enabled: true,
+  responsive_web_grok_show_grok_translated_post: true,
+  responsive_web_grok_analysis_button_from_backend: true,
+  post_ctas_fetch_enabled: false,
+  freedom_of_speech_not_reach_fetch_enabled: true,
+  standardized_nudges_misinfo: true,
+  tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled: true,
+  longform_notetweets_rich_text_read_enabled: true,
+  longform_notetweets_inline_media_enabled: false,
+  responsive_web_nested_quote_preview_enabled: true,
+  responsive_web_grok_image_annotation_enabled: true,
+  responsive_web_grok_imagine_annotation_enabled: true,
+  responsive_web_grok_community_note_auto_translation_is_enabled: true,
+  responsive_web_enhance_cards_enabled: false,
 } as const satisfies Record<string, boolean>;
 
 export const TWEETS_BY_IDS_FIELD_TOGGLES = {

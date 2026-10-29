@@ -15,6 +15,7 @@ import type {
   ListTimelineOptions,
   TimelineOptions,
   UserTweetsOptions,
+  UserTweetsAndRepliesOptions,
   TweetDetailResponse,
   TweetBatchResult,
   Notification,
@@ -28,6 +29,7 @@ import {
   BASE_HEADERS,
   GRAPHQL_FEATURES,
   ENDPOINTS,
+  TIMELINE_FEATURES,
   TWEETS_BY_IDS_FEATURES,
   TWEETS_BY_IDS_FIELD_TOGGLES,
 } from './constants';
@@ -338,7 +340,9 @@ export class XProClient {
         variables.cursor = cursor;
       }
 
-      const data = await this.graphqlRequest(ENDPOINTS.SEARCH_TIMELINE, variables);
+      const data = await this.graphqlRequest(ENDPOINTS.SEARCH_TIMELINE, variables, {
+      features: TIMELINE_FEATURES,
+    });
       const instructions = extractInstructions(data);
       const result = parseTimeline(instructions);
 
@@ -434,7 +438,9 @@ export class XProClient {
       variables.cursor = cursor;
     }
 
-    const data = await this.graphqlRequest(ENDPOINTS.SEARCH_TIMELINE, variables);
+    const data = await this.graphqlRequest(ENDPOINTS.SEARCH_TIMELINE, variables, {
+      features: TIMELINE_FEATURES,
+    });
     const instructions = extractInstructions(data);
     return parseTimeline(instructions);
   }
@@ -546,6 +552,86 @@ export class XProClient {
     log.info('User tweets fetch completed', { userId, found: tweets.length });
 
     return tweets;
+  }
+
+  /**
+   * Get a user's posts AND replies (the profile "Replies" tab, UserTweetsAndReplies).
+   * Unlike getUserTweets, replies are always included; each reply carries
+   * inReplyToStatusId / inReplyToUsername / conversationId.
+   */
+  async getUserTweetsAndReplies(
+    userId: string,
+    options: UserTweetsAndRepliesOptions = {}
+  ): Promise<TimelineResponse> {
+    const { count = 20 } = options;
+    const allTweets: Tweet[] = [];
+    const seen = new Set<string>();
+    let cursor = options.cursor;
+    let nextCursor: string | undefined;
+
+    log.debug('Starting user tweets and replies fetch', { userId, count });
+
+    while (allTweets.length < count) {
+      const remaining = count - allTweets.length;
+      const page = await this.getUserTweetsAndRepliesPage(userId, {
+        count: Math.min(remaining, 20),
+        cursor,
+      });
+
+      // Reply threads include the parent posts by other users; keep the user's own posts.
+      const batchTweets = page.tweets.filter(
+        (tweet) => tweet.userId === userId && !seen.has(tweet.id)
+      );
+      for (const tweet of batchTweets) {
+        seen.add(tweet.id);
+      }
+      allTweets.push(...batchTweets);
+      log.debug('Fetched batch', { batchSize: batchTweets.length, total: allTweets.length });
+
+      if (!page.nextCursor || page.nextCursor === cursor || page.tweets.length === 0) {
+        nextCursor = undefined;
+        log.debug('No next cursor, stopping pagination');
+        break;
+      }
+
+      nextCursor = page.nextCursor;
+      cursor = page.nextCursor;
+    }
+
+    const tweets = allTweets.slice(0, count);
+    log.info('User tweets and replies fetch completed', { userId, found: tweets.length });
+
+    return { tweets, nextCursor };
+  }
+
+  /**
+   * Get a single raw page of UserTweetsAndReplies (for manual pagination).
+   * Includes the parent posts shown above each reply.
+   */
+  async getUserTweetsAndRepliesPage(
+    userId: string,
+    options: UserTweetsAndRepliesOptions = {}
+  ): Promise<TimelineResponse> {
+    const { count = 20, cursor } = options;
+
+    const variables: Record<string, unknown> = {
+      userId,
+      count,
+      includePromotedContent: false,
+      withCommunity: true,
+      withVoice: true,
+    };
+
+    if (cursor) {
+      variables.cursor = cursor;
+    }
+
+    const data = await this.graphqlRequest(ENDPOINTS.USER_TWEETS_AND_REPLIES, variables, {
+      features: TIMELINE_FEATURES,
+      fieldToggles: { withArticlePlainText: false },
+    });
+    const instructions = extractInstructions(data);
+    return parseTimeline(instructions);
   }
 
   /**

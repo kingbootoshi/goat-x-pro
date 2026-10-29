@@ -112,8 +112,12 @@ function processEntry(entry: RawTimelineEntry): ProcessedEntry {
     return result;
   }
 
-  // Handle conversation entries (home timeline threads)
-  if (entryId.startsWith('home-conversation-') || entryId.startsWith('conversationthread-')) {
+  // Handle conversation entries (home timeline threads, profile reply threads)
+  if (
+    entryId.startsWith('home-conversation-') ||
+    entryId.startsWith('conversationthread-') ||
+    entryId.startsWith('profile-conversation-')
+  ) {
     const items = content.items ?? [];
     const tweets: Tweet[] = [];
 
